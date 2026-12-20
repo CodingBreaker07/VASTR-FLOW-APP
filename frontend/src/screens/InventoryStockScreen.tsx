@@ -20,13 +20,15 @@ interface GarmentRow {
 }
 
 export const InventoryStockScreen: React.FC = () => {
-  const { isOwnerOrManager } = useAuth();
+  const { isOwnerOrManager, signOut, user } = useAuth();
   const [lowOnly, setLowOnly] = useState(false);
   const [items, setItems] = useState<GarmentRow[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
 
   const loadStock = async (filterLow: boolean) => {
     try {
+      setNotice(null);
       const res = await apiRequest<{ items: GarmentRow[] }>(
         `/garments?lowStockOnly=${filterLow ? 'true' : 'false'}`
       );
@@ -59,14 +61,24 @@ export const InventoryStockScreen: React.FC = () => {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.topRow}>
-        <Text style={styles.heading}>Garment Stock</Text>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.heading}>Garment Stock</Text>
+          {user ? (
+            <Text style={styles.userMeta}>
+              {user.name} · {user.role}
+            </Text>
+          ) : null}
+        </View>
         <Pressable
           style={[styles.filterBtn, lowOnly && styles.filterBtnActive]}
           onPress={() => setLowOnly((v) => !v)}
         >
           <Text style={lowOnly ? styles.filterTextActive : styles.filterText}>
-            {lowOnly ? 'Showing Low Stock' : 'Low Stock Alerts'}
+            {lowOnly ? 'Low Stock' : 'Low Alerts'}
           </Text>
+        </Pressable>
+        <Pressable style={styles.signOutBtn} onPress={signOut}>
+          <Text style={styles.signOutText}>Sign Out</Text>
         </Pressable>
       </View>
 
@@ -75,7 +87,14 @@ export const InventoryStockScreen: React.FC = () => {
       <FlatList
         data={items}
         keyExtractor={(i) => i._id}
-        contentContainerStyle={{ padding: 12 }}
+        contentContainerStyle={{ padding: 12, paddingBottom: 24 }}
+        showsVerticalScrollIndicator={true}
+        refreshing={refreshing}
+        onRefresh={async () => {
+          setRefreshing(true);
+          await loadStock(lowOnly);
+          setRefreshing(false);
+        }}
         renderItem={({ item }) => {
           const isLow = item.quantity <= item.lowStockThreshold;
           return (
@@ -111,14 +130,15 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F8FAFC' },
   topRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 8,
     padding: 14,
   },
   heading: { fontSize: 20, fontWeight: '700', color: '#0F172A' },
+  userMeta: { fontSize: 11, color: '#64748B', marginTop: 2 },
   filterBtn: {
-    minHeight: 40,
-    paddingHorizontal: 12,
+    minHeight: 38,
+    paddingHorizontal: 10,
     borderRadius: 8,
     backgroundColor: '#E2E8F0',
     justifyContent: 'center',
@@ -126,6 +146,16 @@ const styles = StyleSheet.create({
   filterBtnActive: { backgroundColor: '#DC2626' },
   filterText: { fontSize: 12, fontWeight: '600', color: '#0F172A' },
   filterTextActive: { fontSize: 12, fontWeight: '600', color: '#FFFFFF' },
+  signOutBtn: {
+    minHeight: 38,
+    paddingHorizontal: 10,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#CBD5E1',
+    backgroundColor: '#FFFFFF',
+    justifyContent: 'center',
+  },
+  signOutText: { fontSize: 12, fontWeight: '600', color: '#0F172A' },
   notice: { paddingHorizontal: 14, color: '#DC2626', fontSize: 13 },
   card: {
     backgroundColor: '#FFFFFF',

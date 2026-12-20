@@ -13,7 +13,6 @@ export async function connectDatabase(options: DbConnectionOptions = {}): Promis
   }
 
   mongoose.set('strictQuery', true);
-  mongoose.set('sanitizeFilter', true);
 
   const useTls = options.tls ?? process.env.MONGODB_TLS === 'true';
   const tlsCAFile = options.tlsCAFile ?? process.env.MONGODB_TLS_CA_FILE;

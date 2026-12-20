@@ -67,6 +67,7 @@ export const PosBillingScreen: React.FC = () => {
   const [permission, requestPermission] = useCameraPermissions();
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   const loadCatalog = async (q = '') => {
     try {
@@ -213,7 +214,7 @@ export const PosBillingScreen: React.FC = () => {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.searchRow}>
         <TextInput
           style={styles.searchInput}
@@ -235,6 +236,15 @@ export const PosBillingScreen: React.FC = () => {
         data={garments}
         keyExtractor={(item) => item._id}
         style={styles.list}
+        contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 16 }}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={true}
+        refreshing={refreshing}
+        onRefresh={async () => {
+          setRefreshing(true);
+          await loadCatalog(query);
+          setRefreshing(false);
+        }}
         renderItem={({ item }) => (
           <Pressable style={styles.garmentRow} onPress={() => addToCart(item)}>
             <View style={{ flex: 1 }}>
@@ -242,7 +252,8 @@ export const PosBillingScreen: React.FC = () => {
                 {item.name} ({item.size})
               </Text>
               <Text style={styles.garmentMeta}>
-                {item.sku} · {item.color} · Stock: {item.quantity} · GST {item.gstRate}%
+                {item.sku} · {item.color} · Stock: {item.quantity} · GST{" "}
+                {item.gstRate}%
               </Text>
             </View>
             <Text style={styles.priceText}>₹{item.sellingPrice}</Text>
@@ -251,20 +262,42 @@ export const PosBillingScreen: React.FC = () => {
       />
 
       <View style={styles.checkoutSheet}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipRow}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.chipRow}
+        >
           <Pressable
-            style={[styles.modeChip, !selectedCustomer && styles.modeChipActive]}
+            style={[
+              styles.modeChip,
+              !selectedCustomer && styles.modeChipActive,
+            ]}
             onPress={() => setSelectedCustomer(null)}
           >
-            <Text style={!selectedCustomer ? styles.modeTextActive : styles.modeText}>Walk-in</Text>
+            <Text
+              style={
+                !selectedCustomer ? styles.modeTextActive : styles.modeText
+              }
+            >
+              Walk-in
+            </Text>
           </Pressable>
           {customers.slice(0, 8).map((c) => (
             <Pressable
               key={c._id}
-              style={[styles.modeChip, selectedCustomer?._id === c._id && styles.modeChipActive]}
+              style={[
+                styles.modeChip,
+                selectedCustomer?._id === c._id && styles.modeChipActive,
+              ]}
               onPress={() => setSelectedCustomer(c)}
             >
-              <Text style={selectedCustomer?._id === c._id ? styles.modeTextActive : styles.modeText}>
+              <Text
+                style={
+                  selectedCustomer?._id === c._id
+                    ? styles.modeTextActive
+                    : styles.modeText
+                }
+              >
                 {c.name}
               </Text>
             </Pressable>
@@ -272,33 +305,70 @@ export const PosBillingScreen: React.FC = () => {
         </ScrollView>
 
         <View style={styles.modeRow}>
-          {(['UPI', 'CASH', 'CARD', 'UDHARI', 'SPLIT'] as const).map((m) => (
+          {(["UPI", "CASH", "CARD", "UDHARI", "SPLIT"] as const).map((m) => (
             <Pressable
               key={m}
-              style={[styles.modeChip, paymentMode === m && styles.modeChipActive]}
+              style={[
+                styles.modeChip,
+                paymentMode === m && styles.modeChipActive,
+              ]}
               onPress={() => setPaymentMode(m)}
             >
-              <Text style={paymentMode === m ? styles.modeTextActive : styles.modeText}>{m}</Text>
+              <Text
+                style={
+                  paymentMode === m ? styles.modeTextActive : styles.modeText
+                }
+              >
+                {m}
+              </Text>
             </Pressable>
           ))}
         </View>
 
-        {paymentMode === 'SPLIT' ? (
+        {paymentMode === "SPLIT" ? (
           <View style={styles.splitRow}>
-            <TextInput style={styles.splitInput} keyboardType="numeric" value={splitCash} onChangeText={setSplitCash} placeholder="Cash" />
-            <TextInput style={styles.splitInput} keyboardType="numeric" value={splitUpi} onChangeText={setSplitUpi} placeholder="UPI" />
-            <TextInput style={styles.splitInput} keyboardType="numeric" value={splitCard} onChangeText={setSplitCard} placeholder="Card" />
-            <TextInput style={styles.splitInput} keyboardType="numeric" value={splitUdhari} onChangeText={setSplitUdhari} placeholder="Udhari" />
+            <TextInput
+              style={styles.splitInput}
+              keyboardType="numeric"
+              value={splitCash}
+              onChangeText={setSplitCash}
+              placeholder="Cash"
+            />
+            <TextInput
+              style={styles.splitInput}
+              keyboardType="numeric"
+              value={splitUpi}
+              onChangeText={setSplitUpi}
+              placeholder="UPI"
+            />
+            <TextInput
+              style={styles.splitInput}
+              keyboardType="numeric"
+              value={splitCard}
+              onChangeText={setSplitCard}
+              placeholder="Card"
+            />
+            <TextInput
+              style={styles.splitInput}
+              keyboardType="numeric"
+              value={splitUdhari}
+              onChangeText={setSplitUdhari}
+              placeholder="Udhari"
+            />
           </View>
         ) : null}
 
         <View style={styles.summaryRow}>
           <Pressable
             style={styles.taxToggle}
-            onPress={() => setTaxType((t) => (t === 'INTRA_STATE' ? 'INTER_STATE' : 'INTRA_STATE'))}
+            onPress={() =>
+              setTaxType((t) =>
+                t === "INTRA_STATE" ? "INTER_STATE" : "INTRA_STATE",
+              )
+            }
           >
             <Text style={styles.taxToggleText}>
-              {taxType === 'INTRA_STATE' ? 'CGST+SGST' : 'IGST'}
+              {taxType === "INTRA_STATE" ? "CGST+SGST" : "IGST"}
             </Text>
           </Pressable>
           <TextInput
@@ -309,26 +379,38 @@ export const PosBillingScreen: React.FC = () => {
             placeholder="Disc ₹"
           />
           <Pressable
-            style={[styles.payBtn, (cart.length === 0 || submitting) && styles.payBtnDisabled]}
+            style={[
+              styles.payBtn,
+              (cart.length === 0 || submitting) && styles.payBtnDisabled,
+            ]}
             onPress={handleCheckout}
             disabled={cart.length === 0 || submitting}
           >
             <Text style={styles.payBtnText}>
-              {submitting ? 'Billing...' : `Bill ₹${grandTotal} (${cart.reduce((s, l) => s + l.quantity, 0)})`}
+              {submitting
+                ? "Billing..."
+                : `Bill ₹${grandTotal} (${cart.reduce((s, l) => s + l.quantity, 0)})`}
             </Text>
           </Pressable>
         </View>
       </View>
 
       <Modal visible={scannerOpen} animationType="slide">
-        <SafeAreaView style={{ flex: 1, backgroundColor: '#000' }}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: "#000" }}>
           <CameraView
             style={{ flex: 1 }}
-            barcodeScannerSettings={{ barcodeTypes: ['ean13', 'ean8', 'code128', 'qr'] }}
+            barcodeScannerSettings={{
+              barcodeTypes: ["ean13", "ean8", "code128", "qr"],
+            }}
             onBarcodeScanned={(result) => handleScanBarcode(result.data)}
           />
-          <Pressable style={styles.closeScanner} onPress={() => setScannerOpen(false)}>
-            <Text style={{ color: '#FFF', fontWeight: '600', fontSize: 16 }}>Close Scanner</Text>
+          <Pressable
+            style={styles.closeScanner}
+            onPress={() => setScannerOpen(false)}
+          >
+            <Text style={{ color: "#FFF", fontWeight: "600", fontSize: 16 }}>
+              Close Scanner
+            </Text>
           </Pressable>
         </SafeAreaView>
       </Modal>

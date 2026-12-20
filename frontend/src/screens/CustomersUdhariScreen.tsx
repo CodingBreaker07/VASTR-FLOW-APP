@@ -28,9 +28,11 @@ export const CustomersUdhariScreen: React.FC = () => {
   const [payAmount, setPayAmount] = useState('');
   const [payMode, setPayMode] = useState<'UPI' | 'CASH' | 'CARD'>('UPI');
   const [message, setMessage] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
 
   const loadAging = async () => {
     try {
+      setMessage(null);
       const data = await apiRequest<{ buckets: AgingBuckets; accounts: OverdueAccount[] }>(
         '/udhari/aging'
       );
@@ -92,7 +94,23 @@ export const CustomersUdhariScreen: React.FC = () => {
       <FlatList
         data={accounts}
         keyExtractor={(item) => item.customerId}
-        contentContainerStyle={{ padding: 12 }}
+        contentContainerStyle={{ padding: 12, paddingBottom: 24, flexGrow: 1 }}
+        showsVerticalScrollIndicator={true}
+        refreshing={refreshing}
+        onRefresh={async () => {
+          setRefreshing(true);
+          await loadAging();
+          setRefreshing(false);
+        }}
+        ListEmptyComponent={
+          !message ? (
+            <Text style={styles.emptyText}>No overdue udhari accounts. Pull down to refresh.</Text>
+          ) : (
+            <Pressable style={styles.retryBtn} onPress={loadAging}>
+              <Text style={styles.retryText}>Tap to Retry</Text>
+            </Pressable>
+          )
+        }
         renderItem={({ item }) => (
           <View style={styles.accountCard}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -207,4 +225,15 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     justifyContent: 'center',
   },
+  emptyText: { textAlign: 'center', color: '#64748B', marginTop: 28, fontSize: 14 },
+  retryBtn: {
+    alignSelf: 'center',
+    marginTop: 16,
+    minHeight: 44,
+    paddingHorizontal: 20,
+    backgroundColor: '#0F172A',
+    borderRadius: 10,
+    justifyContent: 'center',
+  },
+  retryText: { color: '#FFFFFF', fontWeight: '600', fontSize: 14 },
 });
