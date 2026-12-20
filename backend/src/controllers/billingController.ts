@@ -116,7 +116,7 @@ export async function downloadInvoicePdf(req: Request, res: Response, next: Next
 
 export async function returnInvoice(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const { id } = req.params;
+    const id = String(req.params.id ?? '');
     const body = req.body as z.infer<typeof returnInvoiceSchema>;
     const invoice = await processInvoiceReturnOrExchange(
       id,

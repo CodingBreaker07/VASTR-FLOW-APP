@@ -8,7 +8,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   orientation: 'portrait',
   scheme: 'vastraflow',
   userInterfaceStyle: 'light',
-  newArchEnabled: true,
   ios: {
     bundleIdentifier: 'com.vastraflow.retail',
     buildNumber: '1',
@@ -40,6 +39,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       },
     ],
     'expo-secure-store',
+    'expo-sqlite',
     [
       'expo-notifications',
       {
