@@ -1,0 +1,6 @@
+{
+  "name": "VastraFlow Retail",
+  "description": "Cross-platform garment retail POS, GST billing, udhari credit ledger, inventory alerts, and store analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
